@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Award, ExternalLink, Lock, Megaphone } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { BreedGallerySection } from './components/BreedGallerySection';
@@ -12,10 +12,6 @@ import { ClientAreaSection } from './components/ClientAreaSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FeedSection } from './components/FeedSection';
 import { FloatingTrainerDock } from './components/FloatingTrainerDock';
-import {
-  FloatingVideoPlayer,
-  type VideoPlayerMode,
-} from './components/FloatingVideoPlayer';
 import { Header, type ActiveView } from './components/Header';
 import { NotificationCenterDrawer } from './components/NotificationCenterDrawer';
 import { NotificationToast } from './components/NotificationToast';
@@ -45,18 +41,11 @@ function AppShell() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<TrainingPackage | null>(null);
   const [certificateData, setCertificateData] = useState<CertificateData | null>(null);
-  const [videoMode, setVideoMode] = useState<VideoPlayerMode>('mini');
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
 
   const hubContainerRef = useRef<HTMLDivElement | null>(null);
   const mainPaneScrollRef = useRef<HTMLDivElement | null>(null);
   const sideRailScrollRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!config.topPlayDefaultOpen) {
-      setVideoMode('minimized');
-    }
-  }, [config.topPlayDefaultOpen]);
 
   const scrollInsideMainPane = (sectionId?: string) => {
     setTimeout(() => {
@@ -144,10 +133,6 @@ function AppShell() {
         onNavigateView={handleNavigateView}
         onOpenBooking={() => handleOpenBooking(null)}
         onOpenNotifications={() => setNotifDrawerOpen(true)}
-        videoOpen={videoMode !== 'minimized'}
-        onToggleVideo={() =>
-          setVideoMode((prev) => (prev === 'minimized' ? 'mini' : 'minimized'))
-        }
       />
 
       {activeView === 'admin' && (
@@ -190,11 +175,7 @@ function AppShell() {
               <div className="absolute inset-0 bg-gradient-to-r from-[#0E1113]/72 via-[#0E1113]/42 to-[#0E1113]/18 pointer-events-none" />
 
               <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
-                <div
-                  className={`flex flex-col sm:flex-row sm:items-center gap-5 min-w-0 ${
-                    config.showTopPlay && videoMode === 'mini' ? 'lg:pr-[194px]' : ''
-                  }`}
-                >
+                <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
                   <div className="relative w-28 h-28 sm:w-36 sm:h-36 lg:w-40 lg:h-40 rounded-2xl overflow-hidden border-2 border-amber-500/80 shrink-0 shadow-xl">
                     <SafeImage
                       src={config.heroPortraitImage || IMAGES.ramonHelicoptero}
@@ -564,8 +545,6 @@ function AppShell() {
       />
 
       <NotificationToast onSelectNotification={handleSelectNotification} />
-
-      <FloatingVideoPlayer mode={videoMode} onModeChange={setVideoMode} />
 
       {activeView !== 'admin' && (
         <FloatingTrainerDock

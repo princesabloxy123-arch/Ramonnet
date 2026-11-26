@@ -78,10 +78,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   facebookPost3Url: 'https://www.facebook.com/share/p/1D4gTNoD9s/',
 
   topPlayTitle: 'Top Play',
-  topPlayDefaultOpen: true,
+  topPlayDefaultOpen: false,
 
   showTicker: true,
-  showTopPlay: true,
+  showTopPlay: false,
   showHeroSection: true,
   showBreedGallery: true,
   showPackagesSection: true,

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Lock, Menu, Play, X } from 'lucide-react';
+import { Bell, Lock, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
@@ -13,8 +13,6 @@ interface HeaderProps {
   onNavigateView: (view: ActiveView, sectionId?: string) => void;
   onOpenBooking: () => void;
   onOpenNotifications: () => void;
-  videoOpen: boolean;
-  onToggleVideo: () => void;
 }
 
 function TacticalSkullEmblem() {
@@ -102,8 +100,6 @@ export function Header({
   onNavigateView,
   onOpenBooking,
   onOpenNotifications,
-  videoOpen,
-  onToggleVideo,
 }: HeaderProps) {
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
@@ -135,34 +131,6 @@ export function Header({
               {config.brandName || 'Ramon Pablo K9'}
             </span>
           </button>
-
-          {/* Compact animated Video Play button right next to Ramon Pablo K9 */}
-          {config.showTopPlay && (
-            <button
-              type="button"
-              onClick={onToggleVideo}
-              aria-pressed={videoOpen}
-              aria-label={
-                videoOpen
-                  ? 'Minimizar vídeo Top Play de Ramon Pablo'
-                  : 'Abrir vídeo Top Play de Ramon Pablo'
-              }
-              className={`animate-play-btn-float inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                videoOpen
-                  ? 'bg-amber-500 text-zinc-950 border-amber-400 hover:bg-amber-400'
-                  : 'bg-[#171C20] text-amber-300 border-amber-500/70 hover:bg-amber-500 hover:text-zinc-950'
-              }`}
-            >
-              <span
-                className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
-                  videoOpen ? 'bg-zinc-950 text-amber-400' : 'bg-amber-500 text-zinc-950'
-                }`}
-              >
-                <Play className="w-2.5 h-2.5 fill-current" />
-              </span>
-              <span>Play</span>
-            </button>
-          )}
 
           {/* Scrolling training notification ticker with trainer flag & tiny gallery photos */}
           {config.showTicker && tickerItems.length > 0 && (
