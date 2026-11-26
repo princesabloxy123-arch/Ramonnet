@@ -1,0 +1,6 @@
+{
+  "name": "Ramon Pablo K9 — Adestramento Tático e Comportamental",
+  "description": "Plataforma oficial de cadastro de clientes e raças, pacotes de adestramento canino, agendamento de visita domiciliar e feed de treinos do treinador Ramon Pablo (BOPE).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

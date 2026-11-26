@@ -1,0 +1,549 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator record granting Ramon Pablo full management privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        }
+      },
+      "required": ["uid", "email", "displayName"]
+    },
+    "ClientProfile": {
+      "title": "ClientProfile",
+      "description": "Registered dog owner profile, primary breed metadata, chosen registration modality, and daily training email opt-in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "registrationMode": {
+          "type": "string",
+          "enum": ["avaliacao_domiciliar", "boletim_diario", "guarda_k9"]
+        },
+        "primaryDogName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "primaryDogBreed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "dailyEmailOptIn": {
+          "type": "boolean"
+        },
+        "dailyEmailTime": {
+          "type": "string",
+          "enum": ["07:00", "12:00", "19:00"]
+        },
+        "referralSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "email",
+        "phone",
+        "city",
+        "neighborhood",
+        "registrationMode",
+        "primaryDogName",
+        "primaryDogBreed",
+        "dailyEmailOptIn",
+        "dailyEmailTime",
+        "referralSource",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DogRecord": {
+      "title": "DogRecord",
+      "description": "Individual dog registered under a client profile with breed, age, temperament, and training objective.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dogName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "breed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "ageMonths": {
+          "type": "number"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "temperament": {
+          "type": "string",
+          "enum": ["docil", "energetico", "protetor", "reativo", "timido"]
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "dogName",
+        "breed",
+        "ageMonths",
+        "weightKg",
+        "temperament",
+        "goal",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrainingOrder": {
+      "title": "TrainingOrder",
+      "description": "Client training package checkout and home visit assessment booking with status lifecycle.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientPhone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "dogName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dogBreed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "packageId": {
+          "type": "string",
+          "enum": [
+            "avaliacao_lar",
+            "treino_100",
+            "treino_200",
+            "treino_300",
+            "treino_400",
+            "treino_600",
+            "obediencia_essencial",
+            "guarda_tatica_k9",
+            "imersao_familiar"
+          ]
+        },
+        "packageName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "packagePriceCents": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["pix", "cartao_parcelado", "fechamento_visita"]
+        },
+        "addressStreet": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "addressNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "addressNeighborhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "addressCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "addressCep": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 12
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "preferredSlot": {
+          "type": "string",
+          "enum": ["manha_08_11", "tarde_14_17", "noite_18_20"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "aguardando_pagamento",
+            "visita_agendada",
+            "analise_concluida",
+            "pacote_ativo",
+            "concluido",
+            "cancelado"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "clientName",
+        "clientPhone",
+        "dogName",
+        "dogBreed",
+        "packageId",
+        "packageName",
+        "packagePriceCents",
+        "paymentMethod",
+        "addressStreet",
+        "addressNumber",
+        "addressNeighborhood",
+        "addressCity",
+        "addressCep",
+        "preferredDate",
+        "preferredSlot",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeedPost": {
+      "title": "FeedPost",
+      "description": "Training video or satisfied client showcase published exclusively by Ramon Pablo (Admin).",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["training_video", "client_review"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "discipline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "dogBreed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 350
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 250
+        },
+        "clientName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "dogName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "outcomeSummary": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "rating": {
+          "type": "number"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "type",
+        "title",
+        "description",
+        "discipline",
+        "dogBreed",
+        "videoUrl",
+        "coverImage",
+        "clientName",
+        "dogName",
+        "outcomeSummary",
+        "rating",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FcmSubscription": {
+      "title": "FcmSubscription",
+      "description": "Private user Firebase Cloud Messaging registration token and push notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "token": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "permission": {
+          "type": "string",
+          "enum": ["granted", "denied", "default", "unsupported"]
+        },
+        "notifyNewTrainings": {
+          "type": "boolean"
+        },
+        "notifyVisitStatus": {
+          "type": "boolean"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["web_fcm", "web_browser"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "token",
+        "permission",
+        "notifyNewTrainings",
+        "notifyVisitStatus",
+        "platform",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Immutable notification event emitted by Admin when a new training is published or a scheduled home visit status changes.",
+      "type": "object",
+      "properties": {
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["new_training", "visit_status_update"]
+        },
+        "audience": {
+          "type": "string",
+          "enum": ["all", "user"]
+        },
+        "targetUserId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "relatedId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "body": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 350
+        },
+        "statusLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "createdBy",
+        "type",
+        "audience",
+        "targetUserId",
+        "relatedId",
+        "title",
+        "body",
+        "statusLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator lookup documents."
+    },
+    "/clients/{userId}": {
+      "schema": { "$ref": "#/entities/ClientProfile" },
+      "description": "Private client profile containing PII, registration modality, primary dog breed, and daily training email preferences."
+    },
+    "/clients/{userId}/dogs/{dogId}": {
+      "schema": { "$ref": "#/entities/DogRecord" },
+      "description": "Subcollection of dogs belonging to a registered client."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/TrainingOrder" },
+      "description": "Package bookings, payment method selections, and home visit assessment schedules."
+    },
+    "/feed_posts/{postId}": {
+      "schema": { "$ref": "#/entities/FeedPost" },
+      "description": "Public feed of Ramon Pablo training videos and verified satisfied client showcases, writable exclusively by Admin."
+    },
+    "/fcm_subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/FcmSubscription" },
+      "description": "Private user FCM push token and notification category preferences, strictly readable/writable by owner or Admin."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Real-time FCM & in-app notification feed for newly posted trainings (broadcast) and visit status updates (targeted to order owner)."
+    }
+  }
+}

@@ -1,0 +1,655 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Zero-DB-read bootstrapped admin check (safe for allow list queries)
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'princesabloxy123@gmail.com';
+    }
+
+    // Full admin check for single-document operations
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+
+    function isValidClientProfile(data) {
+      return data.keys().hasAll([
+          'userId',
+          'fullName',
+          'email',
+          'phone',
+          'city',
+          'neighborhood',
+          'registrationMode',
+          'primaryDogName',
+          'primaryDogBreed',
+          'dailyEmailOptIn',
+          'dailyEmailTime',
+          'referralSource',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'fullName',
+          'email',
+          'phone',
+          'city',
+          'neighborhood',
+          'registrationMode',
+          'primaryDogName',
+          'primaryDogBreed',
+          'dailyEmailOptIn',
+          'dailyEmailTime',
+          'referralSource',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 150
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 80
+        && data.registrationMode is string && data.registrationMode in ['avaliacao_domiciliar', 'boletim_diario', 'guarda_k9']
+        && data.primaryDogName is string && data.primaryDogName.size() >= 1 && data.primaryDogName.size() <= 60
+        && data.primaryDogBreed is string && data.primaryDogBreed.size() >= 2 && data.primaryDogBreed.size() <= 80
+        && data.dailyEmailOptIn is bool
+        && data.dailyEmailTime is string && data.dailyEmailTime in ['07:00', '12:00', '19:00']
+        && data.referralSource is string && data.referralSource.size() >= 1 && data.referralSource.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDogRecord(data) {
+      return data.keys().hasAll([
+          'userId',
+          'dogName',
+          'breed',
+          'ageMonths',
+          'weightKg',
+          'temperament',
+          'goal',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'dogName',
+          'breed',
+          'ageMonths',
+          'weightKg',
+          'temperament',
+          'goal',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.dogName is string && data.dogName.size() >= 1 && data.dogName.size() <= 60
+        && data.breed is string && data.breed.size() >= 2 && data.breed.size() <= 80
+        && data.ageMonths is number && data.ageMonths >= 1 && data.ageMonths <= 260
+        && data.weightKg is number && data.weightKg >= 0.5 && data.weightKg <= 120
+        && data.temperament is string && data.temperament in ['docil', 'energetico', 'protetor', 'reativo', 'timido']
+        && data.goal is string && data.goal.size() >= 3 && data.goal.size() <= 120
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrainingOrder(data) {
+      return data.keys().hasAll([
+          'userId',
+          'clientName',
+          'clientPhone',
+          'dogName',
+          'dogBreed',
+          'packageId',
+          'packageName',
+          'packagePriceCents',
+          'paymentMethod',
+          'addressStreet',
+          'addressNumber',
+          'addressNeighborhood',
+          'addressCity',
+          'addressCep',
+          'preferredDate',
+          'preferredSlot',
+          'notes',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'clientName',
+          'clientPhone',
+          'dogName',
+          'dogBreed',
+          'packageId',
+          'packageName',
+          'packagePriceCents',
+          'paymentMethod',
+          'addressStreet',
+          'addressNumber',
+          'addressNeighborhood',
+          'addressCity',
+          'addressCep',
+          'preferredDate',
+          'preferredSlot',
+          'notes',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+        && data.clientPhone is string && data.clientPhone.size() >= 8 && data.clientPhone.size() <= 25
+        && data.dogName is string && data.dogName.size() >= 1 && data.dogName.size() <= 60
+        && data.dogBreed is string && data.dogBreed.size() >= 2 && data.dogBreed.size() <= 80
+        && data.packageId is string && data.packageId in ['avaliacao_lar', 'treino_100', 'treino_200', 'treino_300', 'treino_400', 'treino_600', 'obediencia_essencial', 'guarda_tatica_k9', 'imersao_familiar']
+        && data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 100
+        && data.packagePriceCents is number && data.packagePriceCents >= 1000 && data.packagePriceCents <= 2000000
+        && data.paymentMethod is string && data.paymentMethod in ['pix', 'cartao_parcelado', 'fechamento_visita']
+        && data.addressStreet is string && data.addressStreet.size() >= 3 && data.addressStreet.size() <= 140
+        && data.addressNumber is string && data.addressNumber.size() >= 1 && data.addressNumber.size() <= 20
+        && data.addressNeighborhood is string && data.addressNeighborhood.size() >= 2 && data.addressNeighborhood.size() <= 80
+        && data.addressCity is string && data.addressCity.size() >= 2 && data.addressCity.size() <= 80
+        && data.addressCep is string && data.addressCep.size() >= 8 && data.addressCep.size() <= 12
+        && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 20
+        && data.preferredSlot is string && data.preferredSlot in ['manha_08_11', 'tarde_14_17', 'noite_18_20']
+        && data.notes is string && data.notes.size() <= 500
+        && data.status is string && data.status in [
+          'aguardando_pagamento',
+          'visita_agendada',
+          'analise_concluida',
+          'pacote_ativo',
+          'concluido',
+          'cancelado'
+        ]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFeedPost(data) {
+      return data.keys().hasAll([
+          'authorId',
+          'type',
+          'title',
+          'description',
+          'discipline',
+          'dogBreed',
+          'videoUrl',
+          'coverImage',
+          'clientName',
+          'dogName',
+          'outcomeSummary',
+          'rating',
+          'featured',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId',
+          'type',
+          'title',
+          'description',
+          'discipline',
+          'dogBreed',
+          'videoUrl',
+          'coverImage',
+          'clientName',
+          'dogName',
+          'outcomeSummary',
+          'rating',
+          'featured',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.authorId)
+        && data.type is string && data.type in ['training_video', 'client_review']
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1000
+        && data.discipline is string && data.discipline.size() >= 2 && data.discipline.size() <= 80
+        && data.dogBreed is string && data.dogBreed.size() >= 2 && data.dogBreed.size() <= 80
+        && data.videoUrl is string && data.videoUrl.size() <= 350
+        && data.coverImage is string && data.coverImage.size() >= 3 && data.coverImage.size() <= 250
+        && data.clientName is string && data.clientName.size() <= 100
+        && data.dogName is string && data.dogName.size() <= 60
+        && data.outcomeSummary is string && data.outcomeSummary.size() <= 220
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFcmSubscription(data) {
+      return data.keys().hasAll([
+          'userId',
+          'token',
+          'permission',
+          'notifyNewTrainings',
+          'notifyVisitStatus',
+          'platform',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'token',
+          'permission',
+          'notifyNewTrainings',
+          'notifyVisitStatus',
+          'platform',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.token is string && data.token.size() <= 512
+        && data.permission is string && data.permission in ['granted', 'denied', 'default', 'unsupported']
+        && data.notifyNewTrainings is bool
+        && data.notifyVisitStatus is bool
+        && data.platform is string && data.platform in ['web_fcm', 'web_browser']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppNotification(data) {
+      return data.keys().hasAll([
+          'createdBy',
+          'type',
+          'audience',
+          'targetUserId',
+          'relatedId',
+          'title',
+          'body',
+          'statusLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'createdBy',
+          'type',
+          'audience',
+          'targetUserId',
+          'relatedId',
+          'title',
+          'body',
+          'statusLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.createdBy)
+        && data.type is string && data.type in ['new_training', 'visit_status_update']
+        && data.audience is string && data.audience in ['all', 'user']
+        && data.targetUserId is string && data.targetUserId.size() <= 128
+        && (
+          (data.audience == 'all' && data.targetUserId == '')
+          || (data.audience == 'user' && isValidId(data.targetUserId))
+        )
+        && data.relatedId is string && data.relatedId.size() <= 128
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.body is string && data.body.size() >= 5 && data.body.size() <= 350
+        && data.statusLabel is string && data.statusLabel.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection: /admins/{adminUid}
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isBootstrappedAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // Collection: /clients/{userId} (PII Isolated)
+    // =========================================================================
+    match /clients/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidClientProfile(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidClientProfile(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName',
+              'phone',
+              'city',
+              'neighborhood',
+              'registrationMode',
+              'primaryDogName',
+              'primaryDogBreed',
+              'dailyEmailOptIn',
+              'dailyEmailTime',
+              'updatedAt'
+            ])
+          )
+          || (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName',
+              'phone',
+              'city',
+              'neighborhood',
+              'registrationMode',
+              'primaryDogName',
+              'primaryDogBreed',
+              'dailyEmailOptIn',
+              'dailyEmailTime',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // =======================================================================
+      // Subcollection: /clients/{userId}/dogs/{dogId} (Master Gate)
+      // =======================================================================
+      match /dogs/{dogId} {
+        allow get: if isValidId(userId) && isValidId(dogId) && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && get(/databases/$(database)/documents/clients/$(userId)).data.userId == request.auth.uid
+          )
+        );
+
+        allow list: if isBootstrappedAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(dogId)
+          && userId == request.auth.uid
+          && isValidDogRecord(incoming())
+          && incoming().userId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/clients/$(userId)).data.userId == request.auth.uid;
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(dogId)
+          && isValidDogRecord(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              isAdmin()
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'dogName',
+                'breed',
+                'ageMonths',
+                'weightKg',
+                'temperament',
+                'goal',
+                'notes',
+                'updatedAt'
+              ])
+            )
+            || (
+              isOwner(userId)
+              && get(/databases/$(database)/documents/clients/$(userId)).data.userId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'dogName',
+                'breed',
+                'ageMonths',
+                'weightKg',
+                'temperament',
+                'goal',
+                'notes',
+                'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(dogId) && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && get(/databases/$(database)/documents/clients/$(userId)).data.userId == request.auth.uid
+          )
+        );
+      }
+    }
+
+    // =========================================================================
+    // Collection: /orders/{orderId} (Bookings & Home Visits — PII Isolated)
+    // =========================================================================
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidTrainingOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status in ['aguardando_pagamento', 'visita_agendada']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/clients/$(request.auth.uid));
+
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidTrainingOrder(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'preferredDate',
+              'preferredSlot',
+              'notes',
+              'updatedAt'
+            ])
+          )
+          || (
+            isOwner(existing().userId)
+            && !(existing().status in ['concluido', 'cancelado'])
+            && (
+              (
+                existing().status in ['aguardando_pagamento', 'visita_agendada']
+                && incoming().status == existing().status
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'preferredDate',
+                  'preferredSlot',
+                  'notes',
+                  'updatedAt'
+                ])
+              )
+              || (
+                existing().status in ['aguardando_pagamento', 'visita_agendada']
+                && incoming().status == 'cancelado'
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status',
+                  'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /feed_posts/{postId} (Public Showcase, Admin-Only Write)
+    // =========================================================================
+    match /feed_posts/{postId} {
+      allow get: if isValidId(postId) && existing().type in ['training_video', 'client_review'];
+      allow list: if existing().type in ['training_video', 'client_review'];
+
+      allow create: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidFeedPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidFeedPost(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'type',
+          'title',
+          'description',
+          'discipline',
+          'dogBreed',
+          'videoUrl',
+          'coverImage',
+          'clientName',
+          'dogName',
+          'outcomeSummary',
+          'rating',
+          'featured',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /fcm_subscriptions/{userId} (Private FCM Token & Prefs)
+    // =========================================================================
+    match /fcm_subscriptions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidFcmSubscription(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidFcmSubscription(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'token',
+              'permission',
+              'notifyNewTrainings',
+              'notifyVisitStatus',
+              'platform',
+              'updatedAt'
+            ])
+          )
+          || (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'token',
+              'permission',
+              'notifyNewTrainings',
+              'notifyVisitStatus',
+              'platform',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // =========================================================================
+    // Collection: /notifications/{notificationId} (FCM & Real-Time Alerts)
+    // =========================================================================
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        existing().audience == 'all'
+        || isOwner(existing().targetUserId)
+        || isAdmin()
+      );
+
+      allow list: if existing().audience == 'all'
+        || isBootstrappedAdmin()
+        || (isVerifiedUser() && existing().targetUserId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(notificationId)
+        && isValidAppNotification(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && (
+          incoming().audience == 'all'
+          || exists(/databases/$(database)/documents/clients/$(incoming().targetUserId))
+        );
+
+      allow update: if false;
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+  }
+}
