@@ -15,6 +15,7 @@ import { FloatingTrainerDock } from './components/FloatingTrainerDock';
 import { Header, type ActiveView } from './components/Header';
 import { NotificationCenterDrawer } from './components/NotificationCenterDrawer';
 import { NotificationToast } from './components/NotificationToast';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PackageBookingModal } from './components/PackageBookingModal';
 import { PackagesSection } from './components/PackagesSection';
 import { RegistrationSection } from './components/RegistrationSection';
@@ -545,6 +546,8 @@ function AppShell() {
       />
 
       <NotificationToast onSelectNotification={handleSelectNotification} />
+
+      <OfflineIndicator />
 
       {activeView !== 'admin' && (
         <FloatingTrainerDock

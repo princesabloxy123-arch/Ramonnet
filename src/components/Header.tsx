@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { IMAGES } from '../data/catalog';
+import { PWAInstallButton } from './PWAInstallButton';
 import { SafeImage } from './SafeImage';
 
 export type ActiveView = 'home' | 'client' | 'admin';
@@ -238,6 +239,8 @@ export function Header({
 
         {/* Zone 3: Functional FCM Alerts button + primary CTA button */}
         <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
+
           <button
             type="button"
             onClick={onOpenNotifications}

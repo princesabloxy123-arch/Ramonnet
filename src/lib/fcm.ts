@@ -49,7 +49,7 @@ export async function ensureFcmServiceWorker(): Promise<ServiceWorkerRegistratio
   }
   try {
     const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', {
-      scope: '/',
+      scope: '/firebase-cloud-messaging-push-scope',
     });
     cachedSwRegistration = registration;
     return registration;
